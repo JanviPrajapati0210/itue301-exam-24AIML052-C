@@ -5,7 +5,7 @@ Set B for ITUE301 Advanced Web Development Frameworks.
 ## Run locally
 
 1. Start MongoDB locally or obtain a MongoDB Atlas connection string. The local example uses the `medislot` database.
-2. In `backend`, copy `.env.example` to `.env` and set `MONGO_URI`, a long random `JWT_SECRET`, and `PORT`. Run `npm ci`, then `npm start` or `node server.js`.
+2. In `backend`, copy `.env.example` to `.env` and set `MONGO_URI`, a long random `JWT_SECRET`, and `PORT`. Run `npm ci`, `npm run seed`, then `npm start` or `node server.js`. Set `SEED_DOCTOR_PASSWORD` in your local `.env` before seeding to enable sign-in as `doctor@medislot.example`.
 3. In `frontend`, copy `.env.example` to `.env`. Point `VITE_API_URL` to the backend including `/api/v1`. Run `npm ci`, then `npm run dev`. Open the URL Vite prints.
 
 ## Task 2 · Production bundle measurements
@@ -27,3 +27,37 @@ The lazy build emits a separate 0.21 kB DoctorPanel chunk. The placeholder is sm
 - In the preview, open DevTools Network while signed out. Enable **Preserve log** and **Disable cache**, select **Slow 3G**, and reload the sign-in page. Filter requests by `DoctorPanel`. Sign in as a doctor. The DoctorPanel request should appear as the app navigates to `/doctor`. Capture the Network tab with the chunk request and throttling setting visible.
 
 The captured Slow 3G run showed no DoctorPanel request on the sign-in page. Opening `/doctor` requested `DoctorPanel-CMKNOFA-.js`, which returned HTTP 200 in 439 ms.
+
+## Task 3 · REST API
+
+**Richardson Maturity Model Level 2.** The API exposes resources under individual URIs and uses GET, POST, PATCH, and HTTP status codes to express outcomes.
+Responses carry resource data and errors. Level 3 would additionally provide hypermedia links for available actions.
+
+| Method | Route under `/api/v1` | Access |
+| --- | --- | --- |
+| POST | `/auth/register` | Public |
+| POST | `/auth/login` | Public |
+| GET | `/doctors` | Public |
+| PATCH | `/doctors/:id` | Doctor |
+| POST | `/appointments` | Patient |
+| GET | `/appointments/my` | Patient |
+| PATCH | `/appointments/:id/cancel` | Appointment owner |
+| PATCH | `/appointments/:id/status` | Doctor |
+
+### Capture the booking requests in Postman
+
+1. Send `POST /api/v1/auth/login` with the test patient's email and password as JSON. In the booking request's **Authorization** tab, choose **Bearer Token** and paste the response token.
+2. Send `GET /api/v1/doctors` and copy the `_id` of an available doctor.
+3. Send `POST /api/v1/appointments` with **Body → raw → JSON**. Use the doctor's ID, a future date, a free time slot, and a visit type. Capture **201 Created** with the appointment number in the response.
+4. Repeat the exact booking request. Capture **409 Conflict** with the slot conflict message. Keep the appointment active for both requests.
+
+Use the booking JSON shown below, replacing the doctor ID, date, and slot with values suitable for the running database.
+
+```json
+{
+  "doctorId": "<available doctor ObjectId>",
+  "date": "YYYY-MM-DD",
+  "timeSlot": "09:00",
+  "visitType": "video"
+}
+```
