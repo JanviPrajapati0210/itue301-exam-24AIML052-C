@@ -26,16 +26,24 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="form-panel">
-      <h1>Sign in</h1>
-      <form onSubmit={signIn}>
-        <label>Email<input type="email" autoComplete="username" value={email}
-          onChange={(event) => setEmail(event.target.value)} required /></label>
-        <label>Password<input type="password" autoComplete="current-password" value={password}
-          onChange={(event) => setPassword(event.target.value)} required /></label>
-        {error && <p role="alert">{error}</p>}
-        <button disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</button>
-      </form>
-    </section>
+    <div className="login-layout">
+      <section className="clinic-intro" aria-labelledby="clinic-intro-title">
+        <h1 id="clinic-intro-title">Book your visit to MediSlot Clinic</h1>
+        <p>Choose a specialist, compare consultation fees, and book an in-person or video visit.</p>
+        <p>Sign in to see your upcoming appointments and track their status.</p>
+      </section>
+
+      <section className="form-panel">
+        <h2>Sign in</h2>
+        <form onSubmit={signIn}>
+          <label>Email<input type="email" autoComplete="username" value={email}
+            onChange={(event) => setEmail(event.target.value)} required /></label>
+          <label>Password<input type="password" autoComplete="current-password" value={password}
+            onChange={(event) => setPassword(event.target.value)} required /></label>
+          {error && <p role="alert">{error}</p>}
+          <button disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</button>
+        </form>
+      </section>
+    </div>
   )
 }
