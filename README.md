@@ -85,3 +85,35 @@ Submitting a registration with phone value `123` returned HTTP 400:
 Duplicate keys return HTTP 409. An invalid identifier on a Mongoose lookup returns HTTP 400 with the message "Invalid identifier."
 
 For the report screenshot, connect MongoDB Compass to the database in `MONGO_URI`, open the `Appointment` collection, and filter by the `appointmentNo` returned in the successful Postman booking.
+
+## Task 5 · Caching and background reminders
+
+`GET /api/v1/doctors` caches the doctor list for 60 seconds and reports `X-Cache: MISS` or `X-Cache: HIT`. A successful doctor-only availability update clears the cache. Automated checks verified both header values, expiration, and fresh availability after an update.
+
+### Postman timings
+
+With the frontend idle, restart the API or allow the cache to expire before each pair. Send three pairs of consecutive GET requests to `/api/v1/doctors`. Confirm the first response in each pair is a MISS and the second is a HIT. Record the response time displayed by Postman.
+
+| Run | MISS (ms) | HIT (ms) |
+| --- | ---: | ---: |
+| 1 | Pending | Pending |
+| 2 | Pending | Pending |
+| 3 | Pending | Pending |
+| Average | Pending | Pending |
+
+### Asynchronous reminder evidence
+
+An isolated integration run logged these lines for the same booking:
+
+```text
+[REMINDER] start 2026-12-08T09:51:05.529Z MS-d06da1e8-c6f3-42e0-b240-379abc70c108 Test Specialist 2026-12-10 09:00
+[POST] [/api/v1/appointments] [201] [21.42 ms]
+[REMINDER] done 2026-12-08T09:51:07.537Z MS-d06da1e8-c6f3-42e0-b240-379abc70c108
+```
+
+### Scaling to three instances
+
+- Each instance would have its own in-memory cache, so an update on one instance could leave stale availability on the others. Use shared Redis and invalidate the shared key after a successful update.
+- The in-process EventEmitter can lose work if its instance stops. Use a durable queue and a worker with retries and idempotent reminder handling.
+- Two requests on different instances can both pass the availability query. Keep the MongoDB partial unique slot index as the atomic safeguard and return HTTP 409 on duplicate writes.
+- Keep application instances stateless by putting shared cache, queued work, and booking constraints in external services.
