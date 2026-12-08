@@ -61,3 +61,27 @@ Use the booking JSON shown below, replacing the doctor ID, date, and slot with v
   "visitType": "video"
 }
 ```
+
+## Task 4 · MongoDB schemas and booking rules
+
+The database contains the `User`, `Doctor`, and `Appointment` collections. All three models have timestamps. The seed script creates three sample doctors, including one marked unavailable. Appointment dates are stored at midnight UTC.
+
+The appointment indexes cover `{ doctorId: 1, date: 1, timeSlot: 1 }` and `{ patientId: 1, date: -1 }`. The first is a partial unique index covering active statuses, so simultaneous requests cannot reserve the same slot and a cancelled slot can be booked again. The API calculates the fee from the doctor's consultation fee and advances status one step at a time. The patient list is scoped to the authenticated patient, sorted newest first, and populated with the doctor's name and specialization.
+
+Integration checks verified the indexes, dates, fees, patient scoping, unavailable doctors, status transitions, and cancel-and-rebook behavior. Two concurrent requests for one slot produced one HTTP 201 and one HTTP 409.
+
+### Database error example
+
+Submitting a registration with phone value `123` returned HTTP 400:
+
+```json
+{
+  "success": false,
+  "message": "Validation failed.",
+  "errors": ["Phone must contain 10 digits."]
+}
+```
+
+Duplicate keys return HTTP 409. An invalid identifier on a Mongoose lookup returns HTTP 400 with the message "Invalid identifier."
+
+For the report screenshot, connect MongoDB Compass to the database in `MONGO_URI`, open the `Appointment` collection, and filter by the `appointmentNo` returned in the successful Postman booking.
