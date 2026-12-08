@@ -1,0 +1,26 @@
+* { box-sizing: border-box; }
+:root { font: 16px/1.5 system-ui, sans-serif; color: #172b35; background: #f1f6f5; }
+body { margin: 0; }
+header { background: #123b40; color: white; }
+nav { max-width: 70rem; padding: 1rem 1.5rem; margin: auto; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+nav a { color: inherit; }
+.brand { margin-right: auto; font-weight: 750; text-decoration: none; font-size: 1.25rem; }
+main { max-width: 70rem; margin: auto; padding: 2rem 1.5rem; }
+h1, h2 { line-height: 1.2; margin-top: 0; }
+.form-panel, .appointment { background: white; border: 1px solid #cee0dc; border-radius: 0.8rem; padding: 1.5rem; }
+.form-panel { max-width: 32rem; }
+form, label { display: grid; gap: 0.5rem; }
+form { gap: 1rem; }
+input, select, button { font: inherit; border-radius: 0.4rem; padding: 0.5rem 0.7rem; }
+input, select { border: 1px solid #799691; width: 100%; background: white; }
+button { background: #145c59; color: white; border: 1px solid transparent; cursor: pointer; justify-self: start; }
+button:disabled { opacity: 0.65; cursor: wait; }
+output { font-weight: 750; }
+[role=alert] { color: #a02525; }
+.card-heading { display: flex; gap: 0.75rem; align-items: start; justify-content: space-between; }
+.pill { border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.875rem; font-weight: 650; }
+.blue { background: #dbeafe; color: #1e40af; }
+.teal { background: #ccfbf1; color: #115e59; }
+.orange { background: #ffedd5; color: #9a3412; }
+.green { background: #dcfce7; color: #166534; }
+.gray { background: #e5e7eb; color: #374151; }
