@@ -25,3 +25,5 @@ The lazy build emits a separate 0.21 kB DoctorPanel chunk. The placeholder is sm
 - Use a test appointment to verify cancellation. In DevTools Network, check that the PATCH returns the cancelled appointment and the card updates without a second GET.
 - From the frontend directory, run `npm run build` and capture the build output with the separate DoctorPanel chunk. Then run `npm run preview` and open the preview URL.
 - In the preview, open DevTools Network while signed out. Enable **Preserve log** and **Disable cache**, select **Slow 3G**, and reload the sign-in page. Filter requests by `DoctorPanel`. Sign in as a doctor. The DoctorPanel request should appear as the app navigates to `/doctor`. Capture the Network tab with the chunk request and throttling setting visible.
+
+The captured Slow 3G run showed no DoctorPanel request on the sign-in page. Opening `/doctor` requested `DoctorPanel-CMKNOFA-.js`, which returned HTTP 200 in 439 ms.
